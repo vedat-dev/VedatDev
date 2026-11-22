@@ -1,658 +1,542 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>AI Chess Helper</title>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"></script>
+<meta name="theme-color" content="#050505">
+<title>FLYUP — IPA STORE</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#080d16;color:#eaf0fa;font:15px system-ui,-apple-system,sans-serif}
+:root{--bg:#050505;--panel:#101010;--panel2:#171717;--line:#292929;--blue:#258bff;--white:#fff;--muted:#888}
+body{margin:0;background:var(--bg);color:var(--white);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
 button,input,select{font:inherit}
-button{cursor:pointer;border:1px solid #30425b;border-radius:10px;padding:10px 13px;color:#eaf0fa;background:#18263a}
-button:hover{background:#24405f}
-button:disabled{opacity:.4;cursor:not-allowed}
-.primary{background:#2678d5;border-color:#438fe5}
-.app{max-width:1100px;margin:auto;padding:18px}
-.head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px}
-.head h1{font-size:21px;margin:0}
-.sub{color:#91a1b8;font-size:12px;margin-top:4px}
-.panel{background:#101927;border:1px solid #27364b;border-radius:16px;padding:16px}
-.menu{max-width:530px;margin:8vh auto}
-.menu h2{margin:0 0 8px}
-.menu p{color:#9aabc2;line-height:1.55}
-.choices{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:20px 0}
-.choice{padding:18px;text-align:center;background:#121f31;border:1px solid #344966;border-radius:13px}
-.choice .piece{font-size:42px;display:block;margin-bottom:8px}
-.choice strong{display:block}
-.layout{display:grid;grid-template-columns:minmax(300px,620px) minmax(260px,1fr);gap:16px}
-.board{display:grid;grid-template-columns:repeat(8,1fr);width:100%;aspect-ratio:1;border-radius:8px;overflow:hidden;border:1px solid #4a5d74;touch-action:manipulation}
-.sq{border:0;border-radius:0;padding:0;position:relative;display:grid;place-items:center;aspect-ratio:1;min-width:0}
-.light{background:#dce5ef}
-.dark{background:#71869e}
-.sq.sel{box-shadow:inset 0 0 0 4px #f5d45e}
-.sq.last{background-image:linear-gradient(#f2d45b66,#f2d45b66)}
-.sq.dest:after{content:"";width:27%;height:27%;border-radius:50%;background:#1c5d3e99;position:absolute}
-.sq.dest.capture:after{width:86%;height:86%;background:transparent;border:5px solid #1c5d3e99}
-.piece{font-family:"Segoe UI Symbol","DejaVu Sans",serif;font-size:clamp(28px,7vw,57px);line-height:1;z-index:1;user-select:none}
-.coords{position:absolute;left:3px;top:2px;font-size:10px;font-weight:bold;color:#26384d}
-.dark .coords{color:#edf4ff}
-.tools{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
-.tools button{font-size:12px;padding:8px 10px}
-.status{margin:12px 0;color:#b9c8dc;font-size:13px}
-.recommend{background:#142a43;border:1px solid #2c527a;border-radius:12px;padding:14px;margin-bottom:12px}
-.recommend .label{color:#94bfe9;font-size:11px;letter-spacing:1px}
-.recommend .move{font-size:29px;font-weight:800;margin:5px 0}
-.recommend p{margin:5px 0;color:#c4d4e8;line-height:1.5;font-size:13px}
-.section{margin-top:14px}
-.section h3{font-size:13px;margin:0 0 10px}
-.muted{font-size:12px;color:#95a6bd;line-height:1.55}
-.entry{display:flex;gap:8px}
-.entry input{min-width:0;flex:1;background:#09121f;color:#fff;border:1px solid #30415a;border-radius:10px;padding:11px}
-.moves{display:flex;flex-wrap:wrap;gap:5px}
-.moves span{background:#0b1421;border:1px solid #2a3c53;padding:6px 8px;border-radius:7px;font-size:12px}
-.history{display:flex;flex-wrap:wrap;gap:5px;max-height:110px;overflow:auto}
-.history span{background:#0b1421;padding:5px 7px;border-radius:6px;font-size:12px}
-.note{padding:9px;background:#0c1726;border:1px solid #263951;border-radius:9px;font-size:12px;line-height:1.5;color:#aebed3}
+button{cursor:pointer}
 .hidden{display:none!important}
-@media(max-width:800px){
-.app{padding:11px}
-.layout{grid-template-columns:1fr}
-.head h1{font-size:18px}
-.menu{margin:5vh auto}
-.panel{padding:12px}
+.blue{color:var(--blue)}
+.muted{color:var(--muted)}
+#app{min-height:100vh}
+header{height:65px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 18px;position:sticky;top:0;background:#080808;z-index:5}
+.logo{font-size:25px;font-weight:950;letter-spacing:2px}
+.logo span{color:var(--blue)}
+.header-right{display:flex;align-items:center;gap:12px}
+.status{font-size:10px;color:var(--blue);border:1px solid #174b7d;padding:6px 9px;border-radius:20px}
+.iconbtn{background:none;border:1px solid var(--line);color:white;padding:9px 12px;border-radius:9px}
+.layout{display:flex;min-height:calc(100vh - 65px)}
+nav{width:220px;border-right:1px solid var(--line);padding:22px 13px;flex-shrink:0}
+.navlabel{font-size:10px;color:#666;letter-spacing:2px;margin:12px 10px}
+.navbtn{display:flex;align-items:center;gap:12px;width:100%;padding:13px 12px;border:0;background:transparent;color:#aaa;text-align:left;border-radius:9px;margin:4px 0;font-size:13px}
+.navbtn.active,.navbtn:hover{background:#151515;color:var(--blue)}
+main{padding:25px;width:100%;max-width:1150px;margin:auto}
+.hero{border:1px solid var(--line);border-radius:16px;padding:25px;background:linear-gradient(120deg,#101010,#070707);margin-bottom:20px}
+.eyebrow{color:var(--blue);font-size:10px;letter-spacing:2px;font-weight:800}
+h1{font-size:30px;margin:10px 0}
+h2{font-size:19px;margin:0 0 15px}
+h3{font-size:15px;margin:0}
+p{line-height:1.6}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:25px}
+.stat,.panel,.appcard{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:17px}
+.stat strong{display:block;color:var(--blue);font-size:25px;margin-bottom:5px}
+.stat span{font-size:11px;color:#888}
+.sectionhead{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:25px 0 14px}
+.primary{background:var(--blue);color:white;border:0;padding:12px 17px;border-radius:9px;font-weight:750}
+.secondary{background:#171717;color:white;border:1px solid #333;padding:11px 15px;border-radius:9px}
+.danger{background:#171717;color:#ff7777;border:1px solid #593030;padding:10px 13px;border-radius:9px}
+.apps{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:13px}
+.appcard{min-width:0}
+.appicon{width:52px;height:52px;border-radius:13px;background:#191919;border:1px solid #333;display:grid;place-items:center;color:var(--blue);font-size:22px;font-weight:900;margin-bottom:13px;overflow:hidden}
+.appicon img{width:100%;height:100%;object-fit:cover}
+.appmeta{font-size:11px;color:#888;margin:8px 0 13px;line-height:1.7;overflow-wrap:anywhere}
+.cardactions{display:flex;gap:7px;flex-wrap:wrap}
+.cardactions button{font-size:11px;padding:9px 11px}
+.field{margin:13px 0}
+label{display:block;font-size:11px;color:#aaa;margin-bottom:7px}
+input,select{width:100%;background:#080808;color:white;border:1px solid #333;border-radius:9px;padding:13px;outline:none}
+input:focus,select:focus{border-color:var(--blue)}
+input[type=file]{padding:12px;font-size:12px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.modalback{position:fixed;inset:0;background:#000e;z-index:20;display:grid;place-items:center;padding:17px;overflow:auto}
+.modal{width:100%;max-width:490px;max-height:92vh;overflow:auto;background:#0b0b0b;border:1px solid #333;border-radius:17px;padding:23px}
+.modal h2{font-size:23px}
+.modal p{font-size:13px;color:#aaa}
+.modalactions{display:flex;gap:10px;margin-top:20px}
+.modalactions button{flex:1}
+.notice{background:#101820;border:1px solid #174b7d;color:#a9d3ff;padding:12px;border-radius:9px;font-size:12px;line-height:1.6;margin:13px 0}
+.error{color:#ff7777;font-size:12px;margin-top:8px}
+.success{color:#68baff;font-size:12px;margin-top:8px}
+.tabs{display:flex;gap:8px;margin:15px 0}
+.tab{flex:1;padding:11px;border-radius:9px;border:1px solid #333;background:#111;color:#aaa}
+.tab.active{border-color:var(--blue);color:var(--blue)}
+.empty{text-align:center;padding:45px 15px;border:1px dashed #333;border-radius:13px;color:#888}
+.empty strong{display:block;color:white;margin-bottom:8px}
+footer{text-align:center;padding:25px;color:#555;font-size:10px;letter-spacing:1px}
+.mobilebar{display:none}
+#agreement{z-index:50}
+#agreement .modal{border-color:var(--blue)}
+#agreement .logo{font-size:29px}
+#agreement .modal p{font-size:13px;line-height:1.8}
+#auth{z-index:30}
+#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#171717;border:1px solid #333;color:white;padding:12px 18px;border-radius:10px;font-size:12px;z-index:90;display:none;max-width:90%;text-align:center}
+@media(max-width:700px){
+ .layout{display:block}
+ nav{display:none}
+ main{padding:17px 13px 90px}
+ header{padding:0 13px}
+ .stats{gap:7px}
+ .stat{padding:12px}
+ .stat strong{font-size:21px}
+ .stat span{font-size:10px}
+ .hero{padding:20px}
+ h1{font-size:25px}
+ .mobilebar{display:flex;position:fixed;bottom:0;left:0;right:0;z-index:10;background:#090909;border-top:1px solid #333;padding:8px 3px;justify-content:space-around}
+ .mobilebar button{background:none;border:0;color:#888;font-size:10px;padding:8px 5px}
+ .mobilebar button.active{color:var(--blue)}
+ .grid2{grid-template-columns:1fr}
+ .sectionhead{align-items:flex-start}
 }
 </style>
 </head>
 <body>
-<div class="app">
-
-<header class="head">
-  <div>
-    <h1>♞ AI Chess Helper</h1>
-    <div class="sub">YOUR PERSONAL CHESS COACH</div>
-  </div>
-  <button id="homeBtn" class="hidden">Main menu</button>
+<div id="app">
+<header>
+ <div class="logo">FLYUP<span>.</span></div>
+ <div class="header-right">
+  <span class="status">● SYSTEM ONLINE</span>
+  <button class="iconbtn" onclick="showPage('settings')">⚙</button>
+ </div>
 </header>
 
-<section id="menu" class="panel menu">
-  <h2>Which side are you playing?</h2>
-  <p>Choose your color. The helper will recommend moves for your side. When your opponent moves, make their move on this board and analyze again.</p>
+<div class="layout">
+<nav>
+ <div class="navlabel">WORKSPACE</div>
+ <button class="navbtn active" data-page="dashboard" onclick="showPage('dashboard')">▦ Dashboard</button>
+ <button class="navbtn" data-page="library" onclick="showPage('library')">▤ My Library</button>
+ <button class="navbtn" data-page="upload" onclick="showPage('upload')">＋ Upload IPA</button>
+ <div class="navlabel">ACCOUNT</div>
+ <button class="navbtn" data-page="settings" onclick="showPage('settings')">⚙ Settings</button>
+ <button class="navbtn" onclick="logout()">↪ Sign out</button>
+</nav>
 
-  <div class="choices">
-    <button class="choice" id="whiteChoice">
-      <span class="piece">♙</span>
-      <strong>I'm White</strong>
-      <span class="muted">You move first</span>
-    </button>
-
-    <button class="choice" id="blackChoice">
-      <span class="piece">♟</span>
-      <strong>I'm Black</strong>
-      <span class="muted">Wait for White's move</span>
-    </button>
-  </div>
-
-  <div class="note">
-    This is an analysis helper, not a game opponent. You enter both sides' moves manually. The engine suggestion is a coach recommendation.
-  </div>
+<main>
+<section id="page-dashboard">
+ <div class="hero">
+  <div class="eyebrow">IOS APPLICATION MANAGEMENT</div>
+  <h1>YOUR APPS.<br><span class="blue">YOUR LIBRARY.</span></h1>
+  <p class="muted">Manage your signed iOS applications in one place. Upload, organize and prepare installation links.</p>
+  <button class="primary" onclick="showPage('upload')">＋ ADD APPLICATION</button>
+ </div>
+ <div class="stats">
+  <div class="stat"><strong id="totalApps">0</strong><span>APPLICATIONS</span></div>
+  <div class="stat"><strong id="totalSize">0 MB</strong><span>LIBRARY SIZE</span></div>
+  <div class="stat"><strong id="totalDownloads">0</strong><span>INSTALL CLICKS</span></div>
+ </div>
+ <div class="sectionhead">
+  <h2>RECENT APPLICATIONS</h2>
+  <button class="secondary" onclick="showPage('library')">VIEW ALL</button>
+ </div>
+ <div id="recentApps" class="apps"></div>
 </section>
 
-<section id="workspace" class="hidden">
-  <div class="layout">
-
-    <div class="panel">
-      <div class="row" style="display:flex;justify-content:space-between;align-items:center">
-        <b id="positionTitle">Your position</b>
-        <span class="muted" id="turn"></span>
-      </div>
-
-      <div id="board" class="board" style="margin-top:12px"></div>
-
-      <div class="status" id="status">Select a piece and a destination square.</div>
-
-      <div class="tools">
-        <button id="flip">⇅ Flip</button>
-        <button id="undo">↶ Undo</button>
-        <button id="reset">Reset board</button>
-        <button id="copyFen">Copy FEN</button>
-      </div>
-
-      <div class="section">
-        <h3>Move history</h3>
-        <div id="history" class="history"></div>
-      </div>
-
-      <div class="section">
-        <h3>Enter opponent / your move</h3>
-        <div class="entry">
-          <input id="moveInput" placeholder="SAN e.g. e4 / UCI e2e4">
-          <button class="primary" id="applyMove">Apply</button>
-        </div>
-        <p class="muted">
-          You can also move pieces directly on the board. If the move is a pawn promotion, choose a piece when asked.
-        </p>
-      </div>
-    </div>
-
-    <div class="panel">
-
-      <div class="recommend">
-        <div class="label">BEST MOVE FOR YOUR SIDE</div>
-        <div class="move" id="bestMove">Waiting…</div>
-        <p id="bestExplain">The helper will analyze when it is your turn.</p>
-        <button class="primary" id="playBest">Play suggested move</button>
-      </div>
-
-      <div class="section">
-        <h3>AI coach explanation</h3>
-        <div class="muted" id="coach">Choose your color to begin.</div>
-      </div>
-
-      <div class="section">
-        <h3>Threat check</h3>
-        <div class="note" id="threat">Threats and checks will be summarized here.</div>
-      </div>
-
-      <div class="section">
-        <h3>Engine evaluation</h3>
-        <div id="eval" style="font-size:22px;font-weight:800">—</div>
-        <div class="muted" id="engineStatus">Connecting to Stockfish…</div>
-
-        <div class="tools">
-          <button id="analyze">Analyze now</button>
-          <button id="stop">Stop</button>
-          <select id="depth">
-            <option value="10">Quick</option>
-            <option value="15" selected>Normal</option>
-            <option value="20">Deep</option>
-            <option value="25">Maximum</option>
-          </select>
-        </div>
-
-        <div class="section">
-          <h3>Principal variation</h3>
-          <div class="muted" id="pv">—</div>
-        </div>
-      </div>
-
-      <div class="section">
-        <h3>Alternative legal moves</h3>
-        <div class="moves" id="alternatives"></div>
-        <p class="muted">
-          Alternatives are not engine-ranked unless the engine provides a separate line for them.
-        </p>
-      </div>
-
-      <div class="section">
-        <h3>Position input</h3>
-        <div class="entry">
-          <input id="fenInput" placeholder="Paste FEN position">
-          <button id="loadFen">Load</button>
-        </div>
-        <p class="muted">
-          Useful for jumping directly to a position from another chess app.
-        </p>
-      </div>
-
-    </div>
-  </div>
+<section id="page-library" class="hidden">
+ <div class="eyebrow">YOUR COLLECTION</div>
+ <h1>APP LIBRARY<span class="blue">.</span></h1>
+ <p class="muted">All your saved application records.</p>
+ <div class="field"><input id="search" placeholder="Search applications..." oninput="renderApps()"></div>
+ <div class="field"><select id="categoryFilter" onchange="renderApps()"><option value="">All categories</option><option>Games</option><option>Utilities</option><option>Other</option></select></div>
+ <div id="allApps" class="apps"></div>
 </section>
+
+<section id="page-upload" class="hidden">
+ <div class="eyebrow">APPLICATION MANAGER</div>
+ <h1>UPLOAD IPA<span class="blue">.</span></h1>
+ <p class="muted">Add an IPA you own or are authorized to distribute. This website does not sign or modify applications.</p>
+ <div class="panel">
+  <form id="uploadForm">
+   <div class="field">
+    <label>IPA FILE</label>
+    <input type="file" id="ipaFile" accept=".ipa,application/octet-stream" required>
+   </div>
+   <div class="grid2">
+    <div class="field"><label>APPLICATION NAME</label><input id="appName" placeholder="My Game" required></div>
+    <div class="field"><label>VERSION</label><input id="appVersion" placeholder="1.0.0" required></div>
+   </div>
+   <div class="field"><label>BUNDLE IDENTIFIER</label><input id="bundleId" placeholder="com.example.game" required></div>
+   <div class="field"><label>CATEGORY</label>
+    <select id="appCategory"><option>Games</option><option>Utilities</option><option>Other</option></select>
+   </div>
+   <div class="field"><label>PUBLIC HTTPS IPA URL</label><input id="ipaUrl" type="url" placeholder="https://your-domain.com/apps/game.ipa"></div>
+   <div class="field"><label>APP ICON (OPTIONAL)</label><input id="appIcon" type="file" accept="image/*"></div>
+   <div class="notice">The selected IPA is saved in this browser's local database. For iOS installation, the IPA must also be hosted at a public HTTPS URL. This upload alone does not publish it online.</div>
+   <button class="primary" type="submit" style="width:100%">SAVE APPLICATION</button>
+   <div id="uploadMessage"></div>
+  </form>
+ </div>
+</section>
+
+<section id="page-install" class="hidden">
+ <div class="eyebrow">DISTRIBUTION SETUP</div>
+ <h1>INSTALLATION<span class="blue">.</span></h1>
+ <div class="panel">
+  <h2>iOS INSTALLATION MANIFEST</h2>
+  <p class="muted">Create a manifest for an already-signed app. The manifest must be hosted at a public HTTPS address before the installation link can work.</p>
+  <div class="field"><label>APPLICATION</label><select id="installApp" onchange="fillInstallFields()"></select></div>
+  <div class="field"><label>PUBLIC HTTPS IPA URL</label><input id="installIpaUrl" placeholder="https://example.com/game.ipa"></div>
+  <div class="field"><label>PUBLIC HTTPS MANIFEST URL</label><input id="manifestUrl" placeholder="https://example.com/manifest.plist"></div>
+  <div class="notice">You must upload the generated manifest.plist to the public HTTPS URL entered above. The IPA URL must point directly to the hosted signed IPA.</div>
+  <button class="primary" onclick="generateManifest()" style="width:100%">GENERATE MANIFEST</button>
+  <div id="manifestResult" class="hidden">
+   <div class="field"><label>INSTALL LINK</label><input id="installLink" readonly></div>
+   <button class="secondary" onclick="copyInstallLink()">COPY INSTALL LINK</button>
+   <button class="secondary" onclick="downloadManifest()">DOWNLOAD MANIFEST</button>
+  </div>
+ </div>
+</section>
+
+<section id="page-settings" class="hidden">
+ <div class="eyebrow">PREFERENCES</div>
+ <h1>SETTINGS<span class="blue">.</span></h1>
+ <div class="panel">
+  <h2>ACCOUNT</h2>
+  <p class="muted">Signed in as <span id="accountEmail" class="blue">Local user</span></p>
+  <button class="danger" onclick="logout()">SIGN OUT</button>
+ </div>
+ <div class="panel" style="margin-top:13px">
+  <h2>DATA MANAGEMENT</h2>
+  <p class="muted">Your app records and uploaded files are stored in this browser on this device.</p>
+  <button class="secondary" onclick="exportData()">EXPORT APP RECORDS</button>
+  <button class="danger" style="margin-top:10px" onclick="clearLibrary()">DELETE ALL APP RECORDS</button>
+ </div>
+ <div class="panel" style="margin-top:13px">
+  <h2>ABOUT FLYUP</h2>
+  <p class="muted">FLYUP is a personal IPA library interface. It does not provide certificates, sign applications, bypass iOS security or authorize distribution.</p>
+  <span class="blue">VERSION 1.0.0</span>
+ </div>
+</section>
+<footer>FLYUP © 2026 · IOS APP MANAGEMENT</footer>
+</main>
 </div>
 
+<div class="mobilebar">
+ <button data-page="dashboard" class="active" onclick="showPage('dashboard')">▦<br>HOME</button>
+ <button data-page="library" onclick="showPage('library')">▤<br>LIBRARY</button>
+ <button data-page="upload" onclick="showPage('upload')">＋<br>UPLOAD</button>
+ <button data-page="install" onclick="showPage('install')">⇩<br>INSTALL</button>
+ <button data-page="settings" onclick="showPage('settings')">⚙<br>SETTINGS</button>
+</div>
+</div>
+
+<!-- Welcome agreement -->
+<div class="modalback" id="agreement">
+ <div class="modal">
+  <div class="logo">FLYUP<span class="blue">.</span></div>
+  <div class="eyebrow" style="margin-top:12px">ACCESS AGREEMENT</div>
+  <h2 style="margin-top:12px">WELCOME TO FLYUP.</h2>
+  <p>Before entering, please read and accept the following terms.</p>
+  <div class="panel">
+   <h3>RESPONSIBLE USE</h3>
+   <p>Only upload applications that you own or have permission to distribute. Respect copyright, developer rights and Apple's distribution requirements.</p>
+   <h3>INSTALLATION</h3>
+   <p>FLYUP does not sign IPA files or bypass Apple's security. Installation requires a properly signed application and a supported distribution method.</p>
+   <h3>YOUR DATA</h3>
+   <p>This demo stores information locally in your browser. It does not provide secure online accounts or cloud storage.</p>
+  </div>
+  <div class="modalactions">
+   <button class="danger" onclick="declineAgreement()">DECLINE</button>
+   <button class="primary" onclick="acceptAgreement()">ACCEPT & ENTER</button>
+  </div>
+ </div>
+</div>
+
+<!-- Sign in / sign up -->
+<div class="modalback hidden" id="auth">
+ <div class="modal">
+  <div class="logo">FLYUP<span class="blue">.</span></div>
+  <div class="tabs">
+   <button id="loginTab" class="tab active" onclick="setAuthMode('login')">SIGN IN</button>
+   <button id="signupTab" class="tab" onclick="setAuthMode('signup')">SIGN UP</button>
+  </div>
+  <form id="authForm">
+   <div class="field"><label>EMAIL</label><input id="authEmail" type="email" required placeholder="you@example.com"></div>
+   <div class="field"><label>PASSWORD</label><input id="authPassword" type="password" required minlength="6" placeholder="At least 6 characters"></div>
+   <div id="authError" class="error"></div>
+   <button class="primary" id="authSubmit" style="width:100%;margin-top:12px">SIGN IN</button>
+  </form>
+  <p class="muted">Demo account only. Credentials are stored locally and are not secure for real-world accounts.</p>
+ </div>
+</div>
+
+<div id="toast"></div>
+
 <script>
-(()=>{
-const $=id=>document.getElementById(id),
-START='rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
+const DB_NAME="flyup_ipa_database";
+const STORE="apps";
+let db;
+let apps=[];
+let selectedManifest=null;
+let authMode="login";
 
-const glyph={
-wK:'♔',wQ:'♕',wR:'♖',wB:'♗',wN:'♘',wP:'♙',
-bK:'♚',bQ:'♛',bR:'♜',bB:'♝',bN:'♞',bP:'♟'
-};
-
-let game=new Chess(),
-userColor='w',
-selected=null,
-flipped=false,
-lastMove=null,
-history=[],
-engine=null,
-engineReady=false,
-thinking=false,
-best=null,
-bestSan='',
-latestEval='—',
-latestPV='';
-
-function choose(color){
-  userColor=color;
-  flipped=color==='b';
-
-  $('menu').classList.add('hidden');
-  $('workspace').classList.remove('hidden');
-  $('homeBtn').classList.remove('hidden');
-
-  $('positionTitle').textContent=color==='w'?'You are White':'You are Black';
-
-  render();
-  startEngine();
-
-  if(game.turn()===userColor){
-    analyze();
-  }else{
-    $('status').textContent='Opponent to move. Enter their move on the board or in the move box.';
-  }
+function openDB(){
+ return new Promise((resolve,reject)=>{
+  const req=indexedDB.open(DB_NAME,1);
+  req.onupgradeneeded=()=>req.result.createObjectStore(STORE,{keyPath:"id"});
+  req.onsuccess=()=>{db=req.result;resolve(db)};
+  req.onerror=()=>reject(req.error);
+ });
 }
-
-$('whiteChoice').onclick=()=>choose('w');
-$('blackChoice').onclick=()=>choose('b');
-
-$('homeBtn').onclick=()=>{
-  $('workspace').classList.add('hidden');
-  $('menu').classList.remove('hidden');
-  $('homeBtn').classList.add('hidden');
-};
-
-function render(){
-  let b=$('board');
-  b.innerHTML='';
-
-  let legal=selected?game.moves({square:selected,verbose:true}):[];
-
-  for(let r=0;r<8;r++){
-    for(let c=0;c<8;c++){
-
-      let file=flipped?7-c:c,
-          rank=flipped?r:7-r,
-          sq=String.fromCharCode(97+file)+(rank+1),
-          p=game.get(sq),
-          light=(file+rank)%2===1,
-          btn=document.createElement('button');
-
-      btn.className='sq '+(light?'light':'dark');
-
-      if(selected===sq)btn.classList.add('sel');
-
-      if(lastMove&&(lastMove.from===sq||lastMove.to===sq)){
-        btn.classList.add('last');
-      }
-
-      let dest=legal.some(m=>m.to===sq);
-
-      if(dest)btn.classList.add('dest');
-      if(dest&&p)btn.classList.add('capture');
-
-      if(file===(flipped?7:0)){
-        let co=document.createElement('span');
-        co.className='coords';
-        co.textContent=rank+1;
-        btn.append(co);
-      }
-
-      if(rank===0){
-        let co=document.createElement('span');
-        co.className='coords';
-        co.style.left='auto';
-        co.style.right='3px';
-        co.style.top='auto';
-        co.style.bottom='2px';
-        co.textContent=String.fromCharCode(97+file);
-        btn.append(co);
-      }
-
-      if(p){
-        let pc=document.createElement('span');
-        pc.className='piece';
-        pc.textContent=glyph[p.color+p.type.toUpperCase()];
-        btn.append(pc);
-      }
-
-      btn.onclick=()=>squareClick(sq);
-      b.append(btn);
-    }
-  }
-
-  $('turn').textContent=
-    (game.turn()==='w'?'White':'Black')+
-    ' to move'+
-    (game.in_check()?' · CHECK':'');
-
-  $('status').textContent=
-    game.game_over()
-      ?(game.in_checkmate()?'Checkmate.':game.in_stalemate()?'Stalemate.':'Draw.')
-      :(game.turn()===userColor
-        ?'Your turn — analyze and choose a move.'
-        :'Opponent turn — enter their move.');
-
-  $('undo').disabled=history.length===0;
-
-  let hs=game.history();
-
-  $('history').innerHTML=hs.length
-    ?hs.map((m,i)=>
-      (i%2===0?'<span>'+(Math.floor(i/2)+1)+'. </span>':'')+
-      '<span>'+m+'</span>'
-    ).join('')
-    :'<span>Starting position</span>';
-
-  let ms=game.moves({verbose:true});
-
-  $('alternatives').innerHTML=
-    ms.slice(0,5).map(m=>'<span>'+m.san+'</span>').join('')
-    ||'No legal moves.';
-
-  if(game.game_over()){
-    $('bestExplain').textContent=
-      game.in_checkmate()?'Checkmate position.':'The game is drawn or finished.';
-  }
+function dbRequest(mode,action,data){
+ return new Promise((resolve,reject)=>{
+  const tx=db.transaction(STORE,mode);
+  const store=tx.objectStore(STORE);
+  let req=action==="getAll"?store.getAll():action==="put"?store.put(data):store.delete(data);
+  req.onsuccess=()=>resolve(req.result);
+  req.onerror=()=>reject(req.error);
+ });
 }
-
-function squareClick(sq){
-  let p=game.get(sq);
-
-  if(selected){
-    let moves=game.moves({square:selected,verbose:true}),
-        m=moves.find(x=>x.to===sq);
-
-    if(m){
-      let promo='q';
-
-      if(m.flags.includes('p')){
-        promo=(prompt('Promote to q, r, b, or n','q')||'q').toLowerCase();
-
-        if(!'qrbn'.includes(promo))promo='q';
-      }
-
-      makeMove({from:selected,to:sq,promotion:promo});
-      return;
-    }
-  }
-
-  if(p&&p.color===game.turn()){
-    selected=sq;
-    render();
-  }else{
-    selected=null;
-    render();
-  }
+async function loadApps(){
+ apps=await dbRequest("readonly","getAll");
+ renderAll();
 }
-
-function makeMove(m){
-  let before=game.fen(),
-      made=game.move(m);
-
-  if(!made){
-    $('status').textContent='That move is illegal.';
-    return;
-  }
-
-  history.push(before);
-  lastMove={from:made.from,to:made.to};
-  selected=null;
-  best=null;
-
-  render();
-
-  if(game.turn()===userColor){
-    analyze();
-  }else{
-    $('bestMove').textContent='Waiting for opponent';
-    $('bestExplain').textContent='Enter the opponent’s move. Then the helper will analyze your response.';
-    $('coach').textContent='Opponent just moved. Review checks, captures, and threats before choosing your reply.';
-  }
+function toast(message){
+ const el=document.getElementById("toast");
+ el.textContent=message;el.style.display="block";
+ clearTimeout(window.toastTimer);
+ window.toastTimer=setTimeout(()=>el.style.display="none",2600);
 }
-
-function submit(){
-  let t=$('moveInput').value.trim(),
-      moves=game.moves({verbose:true}),
-      m=moves.find(x=>(x.from+x.to+(x.promotion||''))===t.toLowerCase());
-
-  if(!m){
-    let temp=game.move(t,{sloppy:true});
-
-    if(temp){
-      game.undo();
-
-      m=moves.find(x=>
-        x.from===temp.from&&
-        x.to===temp.to&&
-        x.promotion===temp.promotion
-      );
-    }
-  }
-
-  if(!m){
-    $('status').textContent='Move not recognized or illegal. Try SAN (Nf3) or UCI (g1f3).';
-    return;
-  }
-
-  makeMove({
-    from:m.from,
-    to:m.to,
-    promotion:m.promotion||'q'
-  });
-
-  $('moveInput').value='';
+function acceptAgreement(){
+ localStorage.setItem("flyupAccepted","yes");
+ document.getElementById("agreement").classList.add("hidden");
+ if(localStorage.getItem("flyupUser"))enterApp();
+ else document.getElementById("auth").classList.remove("hidden");
 }
-
-$('applyMove').onclick=submit;
-
-$('moveInput').addEventListener('keydown',e=>{
-  if(e.key==='Enter')submit();
+function declineAgreement(){
+ document.getElementById("agreement").innerHTML=
+ '<div class="modal"><div class="logo">FLYUP<span class="blue">.</span></div><h2>ACCESS DECLINED</h2><p>You declined the agreement. FLYUP is now closed.</p><button class="danger" onclick="window.close()">CLOSE WEBSITE</button><p class="muted">If your browser does not allow closing this tab, close it manually.</p></div>';
+}
+function setAuthMode(mode){
+ authMode=mode;
+ document.getElementById("loginTab").classList.toggle("active",mode==="login");
+ document.getElementById("signupTab").classList.toggle("active",mode==="signup");
+ document.getElementById("authSubmit").textContent=mode==="login"?"SIGN IN":"CREATE ACCOUNT";
+ document.getElementById("authError").textContent="";
+}
+document.getElementById("authForm").addEventListener("submit",e=>{
+ e.preventDefault();
+ const email=document.getElementById("authEmail").value.trim().toLowerCase();
+ const password=document.getElementById("authPassword").value;
+ const error=document.getElementById("authError");
+ let users=JSON.parse(localStorage.getItem("flyupUsers")||"{}");
+ if(authMode==="signup"){
+  if(users[email]){error.textContent="An account with this email already exists.";return}
+  users[email]=password;
+  localStorage.setItem("flyupUsers",JSON.stringify(users));
+ }else{
+  if(users[email]!==password){error.textContent="Incorrect email or password.";return}
+ }
+ localStorage.setItem("flyupUser",email);
+ document.getElementById("auth").classList.add("hidden");
+ enterApp();
 });
-
-$('undo').onclick=()=>{
-  if(!history.length)return;
-
-  game.load(history.pop());
-  lastMove=null;
-  selected=null;
-
-  render();
-
-  if(game.turn()===userColor)analyze();
-};
-
-$('reset').onclick=()=>{
-  game=new Chess();
-  history=[];
-  lastMove=null;
-  selected=null;
-  best=null;
-
-  render();
-
-  if(game.turn()===userColor)analyze();
-};
-
-$('flip').onclick=()=>{
-  flipped=!flipped;
-  render();
-};
-
-$('copyFen').onclick=()=>{
-  navigator.clipboard?.writeText(game.fen());
-  $('status').textContent='FEN copied.';
-};
-
-$('loadFen').onclick=()=>{
-  let g=new Chess();
-
-  if(g.load($('fenInput').value.trim())){
-    game=g;
-    history=[];
-    lastMove=null;
-    selected=null;
-
-    render();
-
-    if(game.turn()===userColor)analyze();
+function enterApp(){
+ document.getElementById("accountEmail").textContent=localStorage.getItem("flyupUser")||"Local user";
+ renderAll();
+ showPage("dashboard");
+}
+function logout(){
+ localStorage.removeItem("flyupUser");
+ document.getElementById("auth").classList.remove("hidden");
+ setAuthMode("login");
+}
+function showPage(page){
+ document.querySelectorAll("main section").forEach(s=>s.classList.add("hidden"));
+ const target=document.getElementById("page-"+page);
+ if(target)target.classList.remove("hidden");
+ document.querySelectorAll("[data-page]").forEach(b=>b.classList.toggle("active",b.dataset.page===page));
+ if(page==="install")fillInstallSelect();
+ if(page==="library")renderApps();
+ window.scrollTo(0,0);
+}
+function sizeText(bytes){
+ if(bytes<1024*1024)return (bytes/1024).toFixed(1)+" KB";
+ return (bytes/1024/1024).toFixed(1)+" MB";
+}
+function escapeHTML(s){
+ return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+document.getElementById("uploadForm").addEventListener("submit",async e=>{
+ e.preventDefault();
+ const file=document.getElementById("ipaFile").files[0];
+ if(!file||!file.name.toLowerCase().endsWith(".ipa")){
+  document.getElementById("uploadMessage").innerHTML='<div class="error">Please select a valid .ipa file.</div>';return;
+ }
+ const iconFile=document.getElementById("appIcon").files[0];
+ const iconData=iconFile?await readAsDataURL(iconFile):"";
+ const app={
+  id:crypto.randomUUID(),
+  name:document.getElementById("appName").value.trim(),
+  version:document.getElementById("appVersion").value.trim(),
+  bundle:document.getElementById("bundleId").value.trim(),
+  category:document.getElementById("appCategory").value,
+  ipaUrl:document.getElementById("ipaUrl").value.trim(),
+  fileName:file.name,
+  size:file.size,
+  file:file,
+  icon:iconData,
+  downloads:0,
+  created:Date.now()
+ };
+ try{
+  await dbRequest("readwrite","put",app);
+  document.getElementById("uploadMessage").innerHTML='<div class="success">Application saved in your local library.</div>';
+  e.target.reset();
+  await loadApps();
+  toast("Application saved successfully");
+  setTimeout(()=>showPage("library"),700);
+ }catch(err){
+  document.getElementById("uploadMessage").innerHTML='<div class="error">Could not save the file. Your browser may not have enough storage.</div>';
+ }
+});
+function readAsDataURL(file){
+ return new Promise((resolve,reject)=>{
+  const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=reject;r.readAsDataURL(file);
+ });
+}
+function appCard(a){
+ const icon=a.icon?'<img src="'+a.icon+'" alt="">':'FL';
+ return `<article class="appcard">
+  <div class="appicon">${icon}</div>
+  <h3>${escapeHTML(a.name)}</h3>
+  <div class="appmeta">VERSION ${escapeHTML(a.version)}<br>${escapeHTML(a.category)}<br>${sizeText(a.size)} · ${a.downloads||0} install clicks</div>
+  <div class="cardactions">
+   <button class="primary" onclick="prepareInstall('${a.id}')">INSTALL SETUP</button>
+   <button class="secondary" onclick="editApp('${a.id}')">EDIT</button>
+   <button class="danger" onclick="deleteApp('${a.id}')">DELETE</button>
+  </div>
+ </article>`;
+}
+function renderApps(){
+ const query=(document.getElementById("search")?.value||"").toLowerCase();
+ const category=document.getElementById("categoryFilter")?.value||"";
+ const filtered=apps.filter(a=>a.name.toLowerCase().includes(query)&&(!category||a.category===category));
+ document.getElementById("allApps").innerHTML=filtered.length?filtered.map(appCard).join(""):'<div class="empty"><strong>NO APPLICATIONS FOUND</strong>Your library is empty. Upload an IPA to begin.</div>';
+}
+function renderAll(){
+ document.getElementById("totalApps").textContent=apps.length;
+ document.getElementById("totalSize").textContent=sizeText(apps.reduce((n,a)=>n+a.size,0));
+ document.getElementById("totalDownloads").textContent=apps.reduce((n,a)=>n+(a.downloads||0),0);
+ const recent=[...apps].sort((a,b)=>b.created-a.created).slice(0,4);
+ document.getElementById("recentApps").innerHTML=recent.length?recent.map(appCard).join(""):'<div class="empty"><strong>YOUR LIBRARY IS EMPTY</strong>Upload your first signed IPA application.</div>';
+ renderApps();
+}
+async function deleteApp(id){
+ if(!confirm("Delete this application from your library?"))return;
+ await dbRequest("readwrite","delete",id);
+ await loadApps();toast("Application deleted");
+}
+async function editApp(id){
+ const a=apps.find(x=>x.id===id);if(!a)return;
+ const name=prompt("Application name:",a.name);if(name===null)return;
+ const version=prompt("Version:",a.version);if(version===null)return;
+ a.name=name.trim()||a.name;a.version=version.trim()||a.version;
+ await dbRequest("readwrite","put",a);await loadApps();toast("Application updated");
+}
+function prepareInstall(id){
+ selectedManifest=apps.find(x=>x.id===id);
+ if(!selectedManifest)return;
+ showPage("install");
+ fillInstallSelect();
+ document.getElementById("installApp").value=id;
+ fillInstallFields();
+}
+function fillInstallSelect(){
+ const select=document.getElementById("installApp");
+ const current=select.value;
+ select.innerHTML=apps.map(a=>`<option value="${a.id}">${escapeHTML(a.name)} (${escapeHTML(a.version)})</option>`).join("");
+ if(apps.some(a=>a.id===current))select.value=current;
+}
+function fillInstallFields(){
+ const a=apps.find(x=>x.id===document.getElementById("installApp").value);
+ if(!a)return;
+ selectedManifest=a;
+ document.getElementById("installIpaUrl").value=a.ipaUrl||"";
+ document.getElementById("manifestResult").classList.add("hidden");
+}
+function validHttps(url){
+ try{return new URL(url).protocol==="https:"}catch(e){return false}
+}
+function generateManifest(){
+ const a=apps.find(x=>x.id===document.getElementById("installApp").value);
+ const ipa=document.getElementById("installIpaUrl").value.trim();
+ const manifest=document.getElementById("manifestUrl").value.trim();
+ if(!a){toast("Select an application first");return}
+ if(!validHttps(ipa)||!validHttps(manifest)){
+  toast("Enter valid public HTTPS URLs for both files");return;
+ }
+ if(!/^[A-Za-z0-9.-]+$/.test(a.bundle)){
+  toast("Check the bundle identifier");return;
+ }
+ selectedManifest={...a,ipaUrl:ipa,manifestUrl:manifest};
+ const link="itms-services://?action=download-manifest&url="+encodeURIComponent(manifest);
+ document.getElementById("installLink").value=link;
+ document.getElementById("manifestResult").classList.remove("hidden");
+ toast("Manifest details ready");
+}
+function manifestXML(){
+ const a=selectedManifest;
+ const esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+ return `<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+<key>items</key><array><dict>
+<key>assets</key><array><dict>
+<key>kind</key><string>software-package</string>
+<key>url</key><string>${esc(a.ipaUrl)}</string>
+</dict></array>
+<key>metadata</key><dict>
+<key>bundle-identifier</key><string>${esc(a.bundle)}</string>
+<key>bundle-version</key><string>${esc(a.version)}</string>
+<key>kind</key><string>software</string>
+<key>title</key><string>${esc(a.name)}</string>
+</dict></dict></array></dict></plist>`;
+}
+function downloadManifest(){
+ if(!selectedManifest)return;
+ const blob=new Blob([manifestXML()],{type:"application/xml"});
+ const url=URL.createObjectURL(blob);
+ const link=document.createElement("a");
+ link.href=url;link.download="manifest.plist";link.click();
+ setTimeout(()=>URL.revokeObjectURL(url),2000);
+ toast("Manifest downloaded. Host it at your HTTPS manifest URL.");
+}
+async function copyInstallLink(){
+ const input=document.getElementById("installLink");
+ try{await navigator.clipboard.writeText(input.value);toast("Installation link copied")}
+ catch(e){input.select();document.execCommand("copy");toast("Installation link copied")}
+}
+function exportData(){
+ const data=apps.map(({file,icon,...a})=>a);
+ const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement("a");a.href=url;a.download="flyup-app-records.json";a.click();
+ setTimeout(()=>URL.revokeObjectURL(url),2000);
+}
+async function clearLibrary(){
+ if(!confirm("Permanently delete all locally saved app records and IPA files?"))return;
+ for(const a of apps)await dbRequest("readwrite","delete",a.id);
+ await loadApps();toast("Library cleared");
+}
+(async()=>{
+ try{
+  await openDB();
+  if(localStorage.getItem("flyupAccepted")!=="yes"){
+   document.getElementById("agreement").classList.remove("hidden");
+  }else if(localStorage.getItem("flyupUser")){
+   enterApp();
   }else{
-    alert('Invalid FEN.');
+   document.getElementById("auth").classList.remove("hidden");
   }
-};
-
-function startEngine(){
-  try{
-    engine=new Worker(
-      'https://cdn.jsdelivr.net/npm/stockfish@16.0.0/src/stockfish.js'
-    );
-
-    engine.onmessage=e=>engineMessage(String(e.data));
-
-    engine.onerror=()=>{
-      $('engineStatus').textContent=
-        'Engine could not load. Use the board and general chess principles.';
-    };
-
-    engine.postMessage('uci');
-
-  }catch(e){
-    $('engineStatus').textContent=
-      'Engine unavailable. Check internet connection.';
-  }
-}
-
-function engineMessage(line){
-
-  if(line==='uciok'){
-    engineReady=true;
-    engine.postMessage('isready');
-    $('engineStatus').textContent='Stockfish ready';
-    return;
-  }
-
-  if(line==='readyok'){
-    engineReady=true;
-    return;
-  }
-
-  if(line.startsWith('info ')){
-
-    let d=line.match(/ depth (\d+)/),
-        sc=line.match(/ score (cp|mate) (-?\d+)/),
-        pv=line.match(/ pv (.+)$/);
-
-    if(sc){
-      let n=+sc[2];
-
-      latestEval=sc[1]==='mate'
-        ?'Mate '+n
-        :(n/100*(game.turn()==='w'?1:-1)).toFixed(2);
-
-      $('eval').textContent=latestEval;
-    }
-
-    if(pv){
-      latestPV=pv[1];
-      $('pv').textContent=latestPV;
-    }
-
-    return;
-  }
-
-  if(line.startsWith('bestmove ')){
-
-    thinking=false;
-
-    let u=line.split(/\s+/)[1];
-
-    if(u&&u!=='(none)'){
-
-      let m=game.moves({verbose:true}).find(x=>
-        x.from===u.slice(0,2)&&
-        x.to===u.slice(2,4)&&
-        (!u[4]||x.promotion===u[4])
-      );
-
-      if(m){
-
-        best={
-          from:m.from,
-          to:m.to,
-          promotion:m.promotion||'q'
-        };
-
-        bestSan=m.san;
-
-        $('bestMove').textContent=bestSan;
-        $('bestExplain').textContent=describe(m);
-
-        $('coach').innerHTML=
-          '<b>'+m.san+'</b> — '+describe(m)+
-          '<br><br>Look at the engine variation, then check whether the move improves your position, protects your king, or creates a threat. Always consider the opponent’s forcing reply.';
-
-        $('threat').textContent=
-          game.in_check()
-            ?'Your king is in check. Find a legal response.'
-            :'No check on your king currently. Check loose pieces, forks, pins, and forcing captures; the engine line is needed to confirm tactical details.';
-      }
-    }
-
-    $('engineStatus').textContent='Analysis complete';
-  }
-}
-
-function describe(m){
-  let a=[];
-
-  if(m.captured)a.push('captures a '+m.captured);
-  if(m.san.includes('+'))a.push('gives check');
-  if(m.san.includes('#'))a.push('checkmates');
-  if(m.piece==='n'||m.piece==='b')a.push('develops a minor piece');
-  if(m.piece==='p')a.push('changes the pawn structure or controls space');
-  if(m.flags.includes('k')||m.flags.includes('q'))a.push('castles and improves king safety');
-
-  return a.length
-    ?a.join('; ')+'.'
-    :'is the engine’s recommended legal move in this position.';
-}
-
-function analyze(){
-
-  if(game.game_over()){
-    render();
-    return;
-  }
-
-  if(game.turn()!==userColor){
-    $('bestMove').textContent='Opponent to move';
-    $('bestExplain').textContent='Enter the opponent’s move on the board or in the move input.';
-    return;
-  }
-
-  if(!engineReady){
-    $('bestMove').textContent='Engine loading…';
-    $('bestExplain').textContent='Stockfish needs internet access. You can still enter moves and use the legal board.';
-    return;
-  }
-
-  thinking=true;
-
-  $('engineStatus').textContent='Searching position…';
-  $('bestMove').textContent='Calculating…';
-
-  engine.postMessage('stop');
-  engine.postMessage('position fen '+game.fen());
-  engine.postMessage('go depth '+$('depth').value);
-}
-
-$('analyze').onclick=analyze;
-
-$('stop').onclick=()=>{
-  if(engine&&thinking){
-    engine.postMessage('stop');
-    thinking=false;
-    $('engineStatus').textContent='Stopped';
-  }
-};
-
-$('playBest').onclick=()=>{
-  if(best)makeMove(best);
-};
-
-$('depth').onchange=analyze;
-
+ }catch(e){
+  alert("Your browser could not open the local database. Try a browser with IndexedDB enabled.");
+ }
 })();
 </script>
 </body>
