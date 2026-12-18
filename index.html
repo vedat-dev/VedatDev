@@ -3,820 +3,412 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#090909">
-<title>SHADOWZ TIMER</title>
-
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Winter Turbo</title>
 <style>
-:root {
-  --red:#ed2028;
-  --bg:#080808;
-  --panel:#141414;
-  --line:#303030;
-  --text:#fff;
-  --muted:#888;
+*{box-sizing:border-box}
+body{
+ margin:0;background:#08090e;color:white;
+ font-family:Arial,sans-serif;overflow:hidden;
+ touch-action:none;user-select:none;
 }
-
-* {
-  box-sizing:border-box;
-  margin:0;
-  padding:0;
+#game{
+ width:100vw;height:100dvh;display:flex;
+ flex-direction:column;max-width:600px;margin:auto;
+ background:#0a0b10;
 }
-
-body {
-  background:var(--bg);
-  color:var(--text);
-  font-family:Arial,sans-serif;
-  min-height:100vh;
+.top{
+ height:105px;display:flex;align-items:center;
+ justify-content:space-around;background:#090a0f;
+ border-bottom:2px solid #292b36;z-index:2;
 }
-
-button,input {
-  font:inherit;
+.menu{
+ border:2px solid #393b4a;border-radius:50%;
+ width:65px;height:65px;display:grid;place-items:center;
+ font-size:28px;
 }
-
-button {
-  cursor:pointer;
-  -webkit-tap-highlight-color:transparent;
+.info{text-align:center}
+.info strong{font-size:25px;letter-spacing:2px}
+.info small{display:block;color:#aaa;margin-top:5px}
+#scene{
+ flex:1;position:relative;min-height:200px;
+ overflow:hidden;
 }
-
-header {
-  padding:22px 20px;
-  border-bottom:1px solid var(--line);
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  background:#0c0c0c;
+canvas{width:100%;height:100%;display:block}
+.dashboard{
+ height:125px;background:#0a0b10;
+ display:flex;justify-content:center;align-items:center;
+ position:relative;z-index:2;
 }
-
-.logo {
-  font-size:21px;
-  font-weight:950;
-  letter-spacing:2px;
+.gauge{
+ width:175px;height:175px;border-radius:50%;
+ border:13px solid #242631;border-bottom-color:#ff8b24;
+ position:absolute;top:-43px;
+ display:flex;flex-direction:column;
+ align-items:center;justify-content:center;
+ background:#171821;
+ box-shadow:0 0 10px #000;
 }
-
-.logo span {
-  color:var(--red);
+#speed{font-size:42px;font-weight:bold}
+#unit{font-size:13px;color:#aaa}
+#rpm{font-size:12px;color:#ff9b35;margin-top:5px}
+.controls{
+ height:36vh;min-height:220px;max-height:330px;
+ display:grid;
+ grid-template-columns:1fr .65fr 1fr 1fr;
+ gap:10px;padding:10px 12px 15px;
+ background:#0a0b10;
 }
-
-.status {
-  color:var(--red);
-  font-size:10px;
-  letter-spacing:2px;
-  font-weight:bold;
+.pedal{
+ border:3px solid #444653;border-radius:28px;
+ background:repeating-linear-gradient(
+ to bottom,#191b27 0px,#191b27 27px,#151722 30px);
+ position:relative;overflow:hidden;
+ display:flex;align-items:flex-end;justify-content:center;
 }
-
-.container {
-  max-width:650px;
-  margin:auto;
-  padding:25px 17px 50px;
+.pedal span{
+ position:absolute;bottom:15px;font-size:14px;
+ font-weight:bold;color:#bbb;
 }
-
-.heading {
-  text-align:center;
-  margin:20px 0 25px;
+#brake{border-color:#40ddbf}
+#brake.active{background:linear-gradient(#171b28,#147c70)}
+#gas{
+ border-color:#ff992c;
+ background:linear-gradient(#e94d19,#87371f);
 }
-
-.heading h1 {
-  font-size:29px;
-  font-weight:950;
-  letter-spacing:1px;
+#gas.active{filter:brightness(1.35)}
+.gear{
+ background:#151621;border-radius:50px;
+ display:flex;flex-direction:column;
+ align-items:center;justify-content:center;
+ gap:15px;
 }
-
-.heading p {
-  color:var(--muted);
-  font-size:12px;
-  margin-top:8px;
+.gear button{
+ border:0;background:#303343;color:white;
+ width:65px;height:65px;border-radius:50%;
+ font-size:28px;font-weight:bold;
+ box-shadow:0 5px 12px #000;
 }
-
-.tabs {
-  display:flex;
-  gap:8px;
-  background:#151515;
-  padding:6px;
-  border:1px solid var(--line);
-  border-radius:12px;
-  margin-bottom:28px;
+#gearNum{font-size:30px;font-weight:bold}
+.bottom{
+ height:65px;background:#050507;
+ display:flex;align-items:center;
+ justify-content:space-between;padding:0 22px;
 }
-
-.tab {
-  flex:1;
-  padding:13px 8px;
-  background:transparent;
-  color:#888;
-  border:0;
-  border-radius:8px;
-  font-weight:bold;
+.bottom button{
+ border:0;border-radius:35px;background:#202126;
+ color:white;font-size:20px;padding:13px 23px;
 }
-
-.tab.active {
-  background:var(--red);
-  color:white;
-}
-
-.section {
-  display:none;
-}
-
-.section.active {
-  display:block;
-}
-
-.timer-card {
-  background:linear-gradient(145deg,#191919,#0e0e0e);
-  border:1px solid #333;
-  border-radius:20px;
-  padding:25px 17px;
-  text-align:center;
-}
-
-.label {
-  color:var(--red);
-  font-size:11px;
-  letter-spacing:3px;
-  font-weight:900;
-}
-
-.ring {
-  width:min(76vw,280px);
-  height:min(76vw,280px);
-  border-radius:50%;
-  margin:25px auto;
-  display:grid;
-  place-items:center;
-  background:conic-gradient(
-    var(--red) var(--progress,0%),
-    #292929 0
-  );
-  position:relative;
-  transition:background .2s;
-}
-
-.ring:before {
-  content:"";
-  position:absolute;
-  width:88%;
-  height:88%;
-  border-radius:50%;
-  background:#111;
-}
-
-.ring-content {
-  position:relative;
-  z-index:1;
-}
-
-.time {
-  font-size:clamp(45px,12vw,65px);
-  font-weight:950;
-  letter-spacing:2px;
-  font-variant-numeric:tabular-nums;
-}
-
-.time-caption {
-  color:var(--muted);
-  font-size:10px;
-  letter-spacing:3px;
-  margin-top:7px;
-}
-
-.controls {
-  display:flex;
-  justify-content:center;
-  gap:10px;
-  margin:22px 0;
-}
-
-.btn {
-  border:0;
-  padding:14px 23px;
-  border-radius:10px;
-  background:var(--red);
-  color:white;
-  font-weight:900;
-  min-width:105px;
-}
-
-.btn.secondary {
-  background:#252525;
-  border:1px solid #444;
-}
-
-.btn:active {
-  transform:scale(.96);
-}
-
-.presets-title {
-  text-align:left;
-  color:var(--muted);
-  font-size:11px;
-  letter-spacing:2px;
-  margin:25px 0 12px;
-}
-
-.presets {
-  display:grid;
-  grid-template-columns:repeat(3,1fr);
-  gap:9px;
-}
-
-.preset {
-  background:#1c1c1c;
-  color:white;
-  border:1px solid #333;
-  border-radius:9px;
-  padding:13px 5px;
-  font-weight:bold;
-}
-
-.preset.active,
-.preset:active {
-  background:#3b1113;
-  border-color:var(--red);
-  color:#ff6c70;
-}
-
-.custom {
-  margin-top:22px;
-  padding-top:20px;
-  border-top:1px solid #303030;
-}
-
-.custom h3 {
-  font-size:13px;
-  text-align:left;
-  margin-bottom:13px;
-}
-
-.inputs {
-  display:flex;
-  gap:10px;
-}
-
-.input-group {
-  flex:1;
-  text-align:left;
-}
-
-.input-group label {
-  display:block;
-  color:var(--muted);
-  font-size:11px;
-  margin-bottom:7px;
-}
-
-.input-group input {
-  width:100%;
-  background:#090909;
-  color:white;
-  border:1px solid #444;
-  padding:13px;
-  border-radius:9px;
-  outline:none;
-  font-size:18px;
-}
-
-.input-group input:focus {
-  border-color:var(--red);
-}
-
-.set-btn {
-  width:100%;
-  margin-top:12px;
-  background:#282828;
-  color:white;
-  border:1px solid #444;
-  padding:13px;
-  border-radius:9px;
-  font-weight:bold;
-}
-
-.info {
-  margin-top:15px;
-  color:var(--muted);
-  font-size:11px;
-  line-height:1.6;
-}
-
-/* STOPWATCH */
-
-.stopwatch-card {
-  background:linear-gradient(145deg,#191919,#0e0e0e);
-  border:1px solid #333;
-  border-radius:20px;
-  padding:30px 17px;
-  text-align:center;
-}
-
-.stopwatch-time {
-  font-size:clamp(43px,11vw,65px);
-  font-weight:950;
-  letter-spacing:1px;
-  font-variant-numeric:tabular-nums;
-  margin:55px 0;
-}
-
-.stopwatch-time span {
-  color:var(--red);
-}
-
-.lap-area {
-  margin-top:25px;
-  border-top:1px solid #333;
-  padding-top:18px;
-  text-align:left;
-}
-
-.lap-title {
-  display:flex;
-  justify-content:space-between;
-  color:var(--muted);
-  font-size:11px;
-  letter-spacing:2px;
-  margin-bottom:13px;
-}
-
-.lap {
-  display:flex;
-  justify-content:space-between;
-  padding:12px 5px;
-  border-bottom:1px solid #252525;
-  font-size:13px;
-}
-
-.lap strong {
-  color:var(--red);
-}
-
-.empty {
-  text-align:center;
-  color:#666;
-  padding:20px 5px;
-  font-size:12px;
-}
-
-footer {
-  text-align:center;
-  color:#555;
-  font-size:10px;
-  letter-spacing:2px;
-  margin-top:35px;
-}
-
-@media(max-width:380px) {
-  .btn {
-    min-width:90px;
-    padding:13px 14px;
-  }
-}
+#status{font-size:12px;color:#aaa}
 </style>
 </head>
-
 <body>
+<div id="game">
 
-<header>
-  <div>
-    <div class="logo">SHADOWZ <span>TIMER</span></div>
-    <div class="status">PRECISION TRAINING TOOLS</div>
+ <header class="top">
+  <div class="menu" onclick="togglePause()">☰</div>
+  <div class="info">
+   <strong>I4 TURBO</strong>
+   <small id="distance">0 m</small>
   </div>
-  <div style="font-size:20px">◷</div>
-</header>
+  <div style="font-size:25px">🏁 ⚡</div>
+ </header>
 
-<main class="container">
+ <div id="scene">
+  <canvas id="world"></canvas>
+ </div>
 
-<div class="heading">
-  <h1>TRAINING TOOLS</h1>
-  <p>Control your rest. Track your time. Stay consistent.</p>
-</div>
+ <section class="dashboard">
+  <div class="gauge">
+   <div id="speed">0</div>
+   <div id="unit">KM/H</div>
+   <div id="rpm">RPM 900</div>
+  </div>
+ </section>
 
-<div class="tabs">
-  <button class="tab active" id="timerTab"
-    onclick="switchTab('timer')">REST TIMER</button>
-
-  <button class="tab" id="watchTab"
-    onclick="switchTab('watch')">STOPWATCH</button>
-</div>
-
-<!-- REST TIMER -->
-
-<section class="section active" id="timerSection">
-
-<div class="timer-card">
-
-  <div class="label">REST COUNTDOWN</div>
-
-  <div class="ring" id="ring">
-    <div class="ring-content">
-      <div class="time" id="timerDisplay">01:00</div>
-      <div class="time-caption" id="timerStatus">READY</div>
-    </div>
+ <section class="controls">
+  <div class="pedal" id="brake">
+   <span>BRAKE</span>
   </div>
 
-  <div class="controls">
-    <button class="btn" id="timerStart"
-      onclick="startTimer()">START</button>
-
-    <button class="btn secondary"
-      onclick="pauseTimer()">PAUSE</button>
-
-    <button class="btn secondary"
-      onclick="resetTimer()">RESET</button>
+  <div class="gear">
+   <button onclick="shiftUp()">+</button>
+   <div id="gearNum">N</div>
+   <button onclick="shiftDown()">−</button>
   </div>
 
-  <div class="presets-title">QUICK REST PRESETS</div>
-
-  <div class="presets">
-    <button class="preset" onclick="setTimer(15)">15 SEC</button>
-    <button class="preset" onclick="setTimer(30)">30 SEC</button>
-    <button class="preset" onclick="setTimer(45)">45 SEC</button>
-    <button class="preset active" onclick="setTimer(60)">60 SEC</button>
-    <button class="preset" onclick="setTimer(90)">90 SEC</button>
-    <button class="preset" onclick="setTimer(120)">120 SEC</button>
+  <div class="pedal" id="clutch">
+   <span>CLUTCH</span>
   </div>
 
-  <div class="custom">
-    <h3>CUSTOM TIMER</h3>
-
-    <div class="inputs">
-      <div class="input-group">
-        <label>MINUTES</label>
-        <input id="customMin" type="number"
-          min="0" max="99" value="1">
-      </div>
-
-      <div class="input-group">
-        <label>SECONDS</label>
-        <input id="customSec" type="number"
-          min="0" max="59" value="0">
-      </div>
-    </div>
-
-    <button class="set-btn" onclick="applyCustom()">
-      SET CUSTOM TIME
-    </button>
+  <div class="pedal" id="gas">
+   <span>GAS</span>
   </div>
+ </section>
 
-  <p class="info">
-    The countdown runs while you rest between sets.
-    When it reaches zero, you'll receive an alert.
-    Take additional recovery time whenever you need it.
-  </p>
+ <footer class="bottom">
+  <button onclick="restart()">↻</button>
+  <div id="status">READY</div>
+  <button onclick="togglePause()" id="pauseBtn">Ⅱ</button>
+ </footer>
 
 </div>
-</section>
-
-<!-- STOPWATCH -->
-
-<section class="section" id="watchSection">
-
-<div class="stopwatch-card">
-
-  <div class="label">WORKOUT STOPWATCH</div>
-
-  <div class="stopwatch-time" id="watchDisplay">
-    00:00<span>.00</span>
-  </div>
-
-  <div class="controls">
-    <button class="btn" id="watchStart"
-      onclick="startWatch()">START</button>
-
-    <button class="btn secondary"
-      onclick="pauseWatch()">PAUSE</button>
-
-    <button class="btn secondary"
-      onclick="resetWatch()">RESET</button>
-  </div>
-
-  <div class="controls">
-    <button class="btn secondary"
-      onclick="addLap()">+ LAP</button>
-  </div>
-
-  <div class="lap-area">
-    <div class="lap-title">
-      <span>LAP HISTORY</span>
-      <span id="lapCount">0 LAPS</span>
-    </div>
-
-    <div id="lapList">
-      <div class="empty">Your lap times will appear here.</div>
-    </div>
-  </div>
-
-</div>
-
-</section>
-
-<footer>
-SHADOWZ TIMER · BUILT FOR CONSISTENCY
-</footer>
-
-</main>
 
 <script>
+const canvas=document.getElementById("world");
+const ctx=canvas.getContext("2d");
 
-/* NAVIGATION */
+let W=0,H=0;
+function resize(){
+ W=canvas.width=canvas.clientWidth*devicePixelRatio;
+ H=canvas.height=canvas.clientHeight*devicePixelRatio;
+}
+window.addEventListener("resize",resize);
+resize();
 
-function switchTab(tab) {
+let speed=0;
+let gear=0;
+let rpm=900;
+let distance=0;
+let paused=false;
+let running=true;
+let gas=false,brake=false,clutch=false;
+let roadOffset=0;
+let snow=[];
+let particles=[];
+let turbo=0;
+let best=0;
 
-  document.querySelectorAll(".section")
-    .forEach(s => s.classList.remove("active"));
+const gears=[0,35,65,100,140,185];
 
-  document.querySelectorAll(".tab")
-    .forEach(t => t.classList.remove("active"));
-
-  if(tab === "timer") {
-    document.getElementById("timerSection")
-      .classList.add("active");
-
-    document.getElementById("timerTab")
-      .classList.add("active");
-  } else {
-    document.getElementById("watchSection")
-      .classList.add("active");
-
-    document.getElementById("watchTab")
-      .classList.add("active");
-  }
+function shiftUp(){
+ if(gear<5){
+  gear++;
+  rpm=Math.max(900,rpm-1200);
+ }
+}
+function shiftDown(){
+ if(gear>0){
+  gear--;
+  rpm= Math.min(gear===0?900:6500,rpm+1000);
+ }
+}
+function togglePause(){
+ paused=!paused;
+ document.getElementById("pauseBtn").textContent=
+ paused?"▶":"Ⅱ";
+ document.getElementById("status").textContent=
+ paused?"PAUSED":"DRIVING";
+}
+function restart(){
+ speed=0;gear=0;rpm=900;distance=0;
+ roadOffset=0;turbo=0;paused=false;
+ document.getElementById("gearNum").textContent="N";
+ document.getElementById("pauseBtn").textContent="Ⅱ";
+ document.getElementById("status").textContent="READY";
 }
 
-/* REST TIMER */
+function buttonControl(id,callback){
+ const el=document.getElementById(id);
+ el.addEventListener("pointerdown",e=>{
+  e.preventDefault();
+  callback(true);
+  el.classList.add("active");
+ });
+ function release(e){
+  callback(false);
+  el.classList.remove("active");
+ }
+ el.addEventListener("pointerup",release);
+ el.addEventListener("pointercancel",release);
+ el.addEventListener("pointerleave",e=>{
+  if(e.buttons===0)release(e);
+ });
+}
+buttonControl("gas",v=>gas=v);
+buttonControl("brake",v=>brake=v);
+buttonControl("clutch",v=>clutch=v);
 
-let timerDuration = 60;
-let timerRemaining = 60;
-let timerInterval = null;
-let timerEnd = 0;
+window.addEventListener("keydown",e=>{
+ if(e.repeat)return;
+ if(e.code==="ArrowUp"||e.code==="KeyW")gas=true;
+ if(e.code==="ArrowDown"||e.code==="KeyS")brake=true;
+ if(e.code==="ArrowRight"||e.code==="KeyE")shiftUp();
+ if(e.code==="ArrowLeft"||e.code==="KeyQ")shiftDown();
+ if(e.code==="Space")clutch=true;
+});
+window.addEventListener("keyup",e=>{
+ if(e.code==="ArrowUp"||e.code==="KeyW")gas=false;
+ if(e.code==="ArrowDown"||e.code==="KeyS")brake=false;
+ if(e.code==="Space")clutch=false;
+});
 
-const display = document.getElementById("timerDisplay");
-const ring = document.getElementById("ring");
-const statusText = document.getElementById("timerStatus");
-
-function formatTime(seconds) {
-
-  let m = Math.floor(seconds / 60);
-  let s = seconds % 60;
-
-  return String(m).padStart(2,"0") +
-    ":" + String(s).padStart(2,"0");
+for(let i=0;i<130;i++){
+ snow.push({
+  x:Math.random(),y:Math.random(),
+  r:Math.random()*3+1,
+  v:Math.random()*1.5+.3
+ });
 }
 
-function updateTimer() {
+function update(){
+ if(paused)return;
 
-  display.textContent = formatTime(timerRemaining);
+ if(gas&&gear>0&&!clutch){
+  let max=gears[gear];
+  speed+=0.065+(gear*.008);
+  speed=Math.min(speed,max);
+  rpm+=35;
+ }else if(gas&&gear===0){
+  rpm=Math.min(6500,rpm+35);
+ }else{
+  speed*=.997;
+  rpm+=(900-rpm)*.015;
+ }
 
-  let progress = timerDuration > 0
-    ? ((timerDuration - timerRemaining) / timerDuration) * 100
-    : 0;
+ if(brake){
+  speed=Math.max(0,speed-.22);
+  rpm=Math.max(900,rpm-65);
+ }
 
-  ring.style.setProperty("--progress", progress + "%");
+ if(clutch){
+  rpm+=(900-rpm)*.03;
+ }
 
-  if(timerRemaining === 0) {
-    statusText.textContent = "FINISHED";
-  } else if(timerInterval) {
-    statusText.textContent = "RESTING";
-  } else {
-    statusText.textContent = "READY";
-  }
+ rpm=Math.min(7500,Math.max(900,rpm));
+ distance+=speed/3600;
+ roadOffset+=speed*.16;
+
+ turbo=gas&&rpm>4000?1:Math.max(0,turbo-.03);
+
+ document.getElementById("speed").textContent=
+ Math.round(speed);
+ document.getElementById("rpm").textContent=
+ "RPM "+Math.round(rpm);
+ document.getElementById("distance").textContent=
+ Math.floor(distance)+" m";
+ document.getElementById("gearNum").textContent=
+ gear===0?"N":gear;
+ document.getElementById("status").textContent=
+ speed>0?"DRIVING":"READY";
 }
 
-function setTimer(seconds) {
+function drawBackground(){
+ let sky=ctx.createLinearGradient(0,0,0,H*.7);
+ sky.addColorStop(0,"#202a43");
+ sky.addColorStop(1,"#48536c");
+ ctx.fillStyle=sky;
+ ctx.fillRect(0,0,W,H);
 
-  pauseTimer();
+ // Mountains / snow
+ ctx.fillStyle="#e0e7f3";
+ ctx.beginPath();
+ ctx.moveTo(0,H*.52);
+ ctx.quadraticCurveTo(W*.2,H*.38,W*.45,H*.51);
+ ctx.quadraticCurveTo(W*.7,H*.39,W,H*.58);
+ ctx.lineTo(W,H);ctx.lineTo(0,H);
+ ctx.fill();
 
-  timerDuration = seconds;
-  timerRemaining = seconds;
+ // Road
+ let roadY=H*.72;
+ ctx.fillStyle="#333641";
+ ctx.fillRect(0,roadY,W,H*.025);
+ ctx.fillStyle="#aeb5c3";
+ ctx.fillRect(0,roadY+H*.025,W,H*.006);
 
-  document.getElementById("customMin").value =
-    Math.floor(seconds / 60);
-
-  document.getElementById("customSec").value =
-    seconds % 60;
-
-  document.querySelectorAll(".preset")
-    .forEach(b => b.classList.remove("active"));
-
-  event?.target?.classList?.add("active");
-
-  updateTimer();
+ ctx.strokeStyle="#747987";
+ ctx.lineWidth=3;
+ ctx.setLineDash([W*.08,W*.08]);
+ ctx.lineDashOffset=-roadOffset% (W*.16);
+ ctx.beginPath();
+ ctx.moveTo(0,roadY+H*.01);
+ ctx.lineTo(W,roadY+H*.01);
+ ctx.stroke();
+ ctx.setLineDash([]);
 }
 
-function applyCustom() {
+function drawCar(){
+ const x=W*.32;
+ const y=H*.72;
+ const s=W/400;
 
-  let m = Math.max(0, Math.min(99,
-    Number(document.getElementById("customMin").value) || 0));
+ // Shadow
+ ctx.fillStyle="#a1a7b3";
+ ctx.beginPath();
+ ctx.ellipse(x,y+3*s,65*s,5*s,0,0,Math.PI*2);
+ ctx.fill();
 
-  let s = Math.max(0, Math.min(59,
-    Number(document.getElementById("customSec").value) || 0));
+ // Car body
+ ctx.fillStyle="#168be8";
+ ctx.beginPath();
+ ctx.moveTo(x-52*s,y-24*s);
+ ctx.lineTo(x-49*s,y-48*s);
+ ctx.lineTo(x+5*s,y-48*s);
+ ctx.lineTo(x+25*s,y-27*s);
+ ctx.lineTo(x+32*s,y-24*s);
+ ctx.lineTo(x+32*s,y-9*s);
+ ctx.lineTo(x-53*s,y-9*s);
+ ctx.closePath();
+ ctx.fill();
 
-  let total = m * 60 + s;
+ // Windows
+ ctx.fillStyle="#63c5ff";
+ ctx.beginPath();
+ ctx.moveTo(x-44*s,y-45*s);
+ ctx.lineTo(x+2*s,y-45*s);
+ ctx.lineTo(x+20*s,y-28*s);
+ ctx.lineTo(x-44*s,y-28*s);
+ ctx.fill();
 
-  if(total <= 0) {
-    alert("Please enter a time greater than zero.");
-    return;
-  }
+ // Wheels
+ for(let a of [-32,20]){
+  ctx.fillStyle="#101116";
+  ctx.beginPath();
+  ctx.arc(x+a*s,y-5*s,10*s,0,Math.PI*2);
+  ctx.fill();
+  ctx.fillStyle="#a9b5c5";
+  ctx.beginPath();
+  ctx.arc(x+a*s,y-5*s,4*s,0,Math.PI*2);
+  ctx.fill();
+ }
+ // Lights
+ ctx.fillStyle="#fff1a0";
+ ctx.fillRect(x+29*s,y-20*s,5*s,5*s);
+ ctx.fillStyle="#ff4545";
+ ctx.fillRect(x-53*s,y-20*s,5*s,5*s);
 
-  setTimer(total);
-
-  document.querySelectorAll(".preset")
-    .forEach(b => b.classList.remove("active"));
+ if(turbo>.2){
+  ctx.fillStyle="rgba(255,120,20,.7)";
+  ctx.beginPath();
+  ctx.moveTo(x-54*s,y-18*s);
+  ctx.lineTo(x-70*s,y-12*s);
+  ctx.lineTo(x-54*s,y-9*s);
+  ctx.fill();
+ }
 }
 
-function startTimer() {
-
-  if(timerInterval) return;
-
-  if(timerRemaining <= 0) {
-    timerRemaining = timerDuration;
-  }
-
-  timerEnd = Date.now() + timerRemaining * 1000;
-
-  statusText.textContent = "RESTING";
-
-  timerInterval = setInterval(() => {
-
-    timerRemaining = Math.max(0,
-      Math.ceil((timerEnd - Date.now()) / 1000));
-
-    updateTimer();
-
-    if(timerRemaining <= 0) {
-      pauseTimer();
-      finishTimer();
-    }
-
-  },100);
+function drawSnow(){
+ ctx.fillStyle="rgba(255,255,255,.8)";
+ for(let p of snow){
+  p.y+=p.v*.002;
+  p.x-=.0005;
+  if(p.y>1){p.y=0;p.x=Math.random();}
+  if(p.x<0)p.x=1;
+  ctx.beginPath();
+  ctx.arc(p.x*W,p.y*H,p.r*devicePixelRatio,0,Math.PI*2);
+  ctx.fill();
+ }
 }
 
-function pauseTimer() {
-
-  if(timerInterval) {
-    clearInterval(timerInterval);
-    timerInterval = null;
-  }
-
-  updateTimer();
+function loop(){
+ ctx.clearRect(0,0,W,H);
+ update();
+ drawBackground();
+ drawCar();
+ drawSnow();
+ requestAnimationFrame(loop);
 }
-
-function resetTimer() {
-
-  pauseTimer();
-
-  timerRemaining = timerDuration;
-
-  updateTimer();
-}
-
-function finishTimer() {
-
-  statusText.textContent = "FINISHED";
-
-  try {
-    if(navigator.vibrate) {
-      navigator.vibrate([250,100,250,100,500]);
-    }
-
-    const audio = new (window.AudioContext ||
-      window.webkitAudioContext)();
-
-    [0,0.25,0.5].forEach(delay => {
-
-      const oscillator = audio.createOscillator();
-      const gain = audio.createGain();
-
-      oscillator.frequency.value = 850;
-      oscillator.type = "sine";
-
-      gain.gain.setValueAtTime(0.15,audio.currentTime + delay);
-      gain.gain.exponentialRampToValueAtTime(
-        0.001,audio.currentTime + delay + 0.18
-      );
-
-      oscillator.connect(gain);
-      gain.connect(audio.destination);
-
-      oscillator.start(audio.currentTime + delay);
-      oscillator.stop(audio.currentTime + delay + 0.2);
-
-    });
-
-  } catch(e) {}
-
-}
-
-/* STOPWATCH */
-
-let watchStartTime = 0;
-let watchElapsed = 0;
-let watchInterval = null;
-let laps = [];
-
-function formatWatch(ms) {
-
-  let totalSeconds = Math.floor(ms / 1000);
-  let minutes = Math.floor(totalSeconds / 60);
-  let seconds = totalSeconds % 60;
-  let centiseconds = Math.floor((ms % 1000) / 10);
-
-  return String(minutes).padStart(2,"0") +
-    ":" + String(seconds).padStart(2,"0") +
-    "." + String(centiseconds).padStart(2,"0");
-}
-
-function updateWatch() {
-
-  let elapsed = watchElapsed;
-
-  if(watchInterval) {
-    elapsed += Date.now() - watchStartTime;
-  }
-
-  document.getElementById("watchDisplay").innerHTML =
-    formatWatch(elapsed).replace(".",'<span>.</span>');
-}
-
-function startWatch() {
-
-  if(watchInterval) return;
-
-  watchStartTime = Date.now();
-
-  watchInterval = setInterval(updateWatch, 20);
-}
-
-function pauseWatch() {
-
-  if(!watchInterval) return;
-
-  watchElapsed += Date.now() - watchStartTime;
-
-  clearInterval(watchInterval);
-  watchInterval = null;
-
-  updateWatch();
-}
-
-function resetWatch() {
-
-  pauseWatch();
-
-  watchElapsed = 0;
-  laps = [];
-
-  updateWatch();
-  renderLaps();
-}
-
-function addLap() {
-
-  let elapsed = watchElapsed;
-
-  if(watchInterval) {
-    elapsed += Date.now() - watchStartTime;
-  }
-
-  if(elapsed === 0) return;
-
-  let previous = laps.length
-    ? laps[laps.length - 1].total
-    : 0;
-
-  laps.unshift({
-    total:elapsed,
-    split:elapsed - previous
-  });
-
-  renderLaps();
-}
-
-function renderLaps() {
-
-  document.getElementById("lapCount").textContent =
-    laps.length + " LAPS";
-
-  const host = document.getElementById("lapList");
-
-  if(laps.length === 0) {
-    host.innerHTML =
-      '<div class="empty">Your lap times will appear here.</div>';
-    return;
-  }
-
-  host.innerHTML = laps.map((lap,index) => `
-    <div class="lap">
-      <span>Lap ${laps.length-index}</span>
-      <span>${formatWatch(lap.split)}</span>
-      <strong>${formatWatch(lap.total)}</strong>
-    </div>
-  `).join("");
-}
-
-/* INITIALIZE */
-
-updateTimer();
-updateWatch();
-renderLaps();
-
+loop();
 </script>
 </body>
 </html>
